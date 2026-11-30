@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lantern House Timer</title>
+<meta name="theme-color" content="#170d09">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<style>
+@font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url('./figtree-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Figtree';font-weight:500;font-display:swap;src:url('./figtree-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Figtree';font-weight:600;font-display:swap;src:url('./figtree-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Shippori Mincho';font-weight:500;font-display:swap;src:url('./shippori-mincho-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Shippori Mincho';font-weight:700;font-display:swap;src:url('./shippori-mincho-latin-700-normal.woff2') format('woff2')}
+body{margin:0}[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+/* Layout: one phone screen. Paper-door scene flexes; timer and controls stay in view. Single night look. */
+:root{--night:#170d09;--wood:#2c170e;--frame:#4a2819;--panel:#3b2013;--line:#7a4a2b;--cream:#fbe9d0;--sand:#e8bd93;--amber:#f09a52;--paper:#f1d3a6;--ink:#241006;--display:'Shippori Mincho',serif;--body:Figtree,system-ui,sans-serif;color-scheme:dark}
+html,body{height:100%}
+body{background:var(--night);color:var(--cream);font:16px/1.4 var(--body)}
+.app{box-sizing:border-box;min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-block:16px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+#run{height:100%}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:20px}
+.sub{color:var(--sand);font-size:14px;text-align:right}
+.scene{border:6px solid var(--wood);border-radius:4px;overflow:hidden;box-shadow:0 0 48px rgba(244,140,66,.28);flex:1 1 150px;min-height:90px;position:relative}
+.scene-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#home .scene{flex:0 0 auto;aspect-ratio:356/272}
+.center{text-align:center}
+h2{font-size:clamp(25px,7.5vw,34px);line-height:1.2}
+#side{font-weight:600;letter-spacing:3px;color:#ffb26b;font-size:18px;min-height:25px}
+#time{font-family:var(--display);font-size:clamp(64px,22vw,92px);line-height:1.08;font-variant-numeric:tabular-nums;text-shadow:0 0 28px rgba(255,160,80,.45)}
+.how{background:var(--paper);color:#3a1f12;border:4px solid var(--frame);border-radius:4px;padding:10px 14px;text-align:center;min-height:68px;display:flex;align-items:center;justify-content:center}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--sand);font-size:14px}
+.meta strong{color:var(--cream)}
+button{font:500 16px var(--body);background:var(--panel);color:var(--cream);border:1px solid var(--line);border-radius:6px;min-height:50px;cursor:pointer;padding:6px}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd193;outline-offset:2px}
+button.primary{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:600;font-size:18px}
+button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.days button{padding:0;font-size:14px}
+.controls{display:flex;flex-direction:column;gap:8px;transition:opacity 1.2s}
+.faded .controls{opacity:.12}
+#homeSound,#runSound{display:flex;flex-direction:column;gap:6px}
+.vol{display:grid;grid-template-columns:52px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:14px;color:var(--sand)}
+.vol input{width:100%;accent-color:var(--amber)}
+.vol button{min-height:44px;font-size:14px}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--frame)}
+li span:last-child{color:var(--sand);white-space:nowrap}
+.note{color:var(--sand);font-size:14px;margin:0}
+#done{justify-content:center;text-align:center;background:var(--night)}
+#done svg{width:100%;border:6px solid var(--wood);border-radius:4px;box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){.controls{transition:none}}
+</style>
+</head>
+<body>
+
+<main id="home" class="app">
+  <header><h1>Lantern House</h1><div class="sub">Optional daily mobility</div></header>
+  <div class="scene"><svg class="scene-svg" preserveAspectRatio="xMidYMax slice" viewBox="0 0 356 318" aria-label="Softly lit paper screens with a palm shadow and a paper lantern" role="img">
+    <defs>
+      <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d4026"></stop><stop offset="1" stop-color="#b8642f"></stop></linearGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#ffd193" stop-opacity="0.95"></stop><stop offset="0.45" stop-color="#f7994c" stop-opacity="0.5"></stop><stop offset="1" stop-color="#f7994c" stop-opacity="0"></stop></radialGradient>
+      <radialGradient id="pink"><stop offset="0" stop-color="#e8708c" stop-opacity="0.45"></stop><stop offset="1" stop-color="#e8708c" stop-opacity="0"></stop></radialGradient>
+    </defs>
+    <rect class="scene-svg" preserveAspectRatio="xMidYMax slice" fill="url(#paper)"></rect>
+    <ellipse cx="70" cy="250" rx="200" ry="150" fill="url(#pink)"></ellipse>
+    <ellipse cx="252" cy="196" rx="170" ry="165" fill="url(#halo)"></ellipse>
+    <g stroke="#4a2414" fill="none" stroke-linecap="round" opacity="0.5">
+      <path d="M54 318C58 252 68 190 92 128" stroke-width="9"></path>
+      <path d="M92 128C70 100 40 100 14 126M92 128C76 88 48 70 18 78M92 128C94 90 116 68 148 68M92 128C118 108 146 116 162 142M92 128C84 98 88 74 106 54" stroke-width="7"></path>
+    </g>
+    <path d="M59 0V318M119 0V318M237 0V318M297 0V318M0 80H356M0 159H356M0 238H356" stroke="#3a1f12" stroke-width="3" fill="none"></path>
+    <rect x="174" y="0" width="8" height="318" fill="#2c170e"></rect>
+    <rect x="0" y="296" width="356" height="22" fill="#2c170e"></rect>
+    <ellipse cx="266" cy="296" rx="70" ry="9" fill="#f7a45a" opacity="0.35"></ellipse>
+    <rect x="244" y="182" width="44" height="9" rx="2" fill="#2c170e"></rect>
+    <path d="M248 191C228 210 228 264 248 284H284C304 264 304 210 284 191Z" fill="#ffd596"></path>
+    <path d="M238 208H294M233 226H299M233 248H299M238 267H294" stroke="#c9773a" stroke-width="2" fill="none" opacity="0.75"></path>
+    <rect x="244" y="284" width="44" height="10" rx="2" fill="#2c170e"></rect>
+  </svg></div>
+  <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+  <div><h2 id="dayName"></h2><div class="note" id="dayLen"></div></div>
+  <button class="primary" id="start" type="button">Start session</button>
+  <div class="row2"><button type="button" id="tryGong">Hear the gong</button><button type="button" id="tryChime">Hear the side chime</button></div>
+  <div id="homeSound"></div>
+  <ol id="list"></ol>
+  <p class="note">Keep effort around 3 to 5 out of 10. Build up to the full holds. Come out of a position if you feel sharp pain, numbness or tingling. Keep this screen open and unlocked so the sound and timer keep running.</p>
+</main>
+
+<main id="run" class="app" hidden>
+  <header><h1>Lantern House</h1><div class="sub" id="where"></div></header>
+  <div class="scene" id="sceneRun"></div>
+  <div class="center"><h2 id="name"></h2><div id="side"></div><div id="time" role="timer"></div></div>
+  <div class="how" id="how"></div>
+  <div class="meta"><span>Up next: <strong id="next"></strong></span><span id="left" style="white-space:nowrap"></span></div>
+  <div class="controls" id="controls">
+    <div class="row4"><button type="button" id="back">Back</button><button type="button" id="pause" class="primary">Pause</button><button type="button" id="plus">+30 sec</button><button type="button" id="skip">Skip</button></div>
+    <div class="row2"><button type="button" id="soundBtn" aria-pressed="false">Sound</button><button type="button" id="end">End session</button></div>
+    <div id="runSound" hidden></div>
+  </div>
+</main>
+
+<main id="done" class="app" hidden>
+  <svg viewBox="0 0 356 300" role="img" aria-label="Paper doors open to a starry night with palm silhouettes">
+    <rect width="356" height="300" fill="#1b1230"/><ellipse cx="178" cy="300" rx="230" ry="90" fill="#b4506a" opacity=".45"/>
+    <g fill="#fbe9d0"><circle cx="96" cy="40" r="2"/><circle cx="140" cy="86" r="1.4"/><circle cx="182" cy="34" r="1.8"/><circle cx="222" cy="104" r="1.3"/><circle cx="255" cy="52" r="2.2"/><circle cx="164" cy="140" r="1.1"/><circle cx="112" cy="122" r="1.7"/><circle cx="204" cy="68" r="1"/><circle cx="270" cy="150" r="1.5"/></g>
+    <g stroke="#0d0710" fill="none" stroke-linecap="round"><path d="M100 300C102 250 108 215 122 185" stroke-width="7"/><path d="M122 185C108 168 90 170 78 186M122 185C112 160 94 154 76 158M122 185C126 160 142 148 162 150M122 185C142 172 158 180 166 196" stroke-width="5"/></g>
+    <g fill="#9a5230"><rect width="60" height="300"/><rect x="296" width="60" height="300"/></g>
+    <path d="M30 0V300M326 0V300M0 75H60M0 150H60M0 225H60M296 75H356M296 150H356M296 225H356M60 0V300M296 0V300" stroke="#2c170e" stroke-width="4"/>
+  </svg>
+  <h2>Session complete</h2>
+  <p class="note" id="total"></p>
+  <button class="primary" type="button" id="home2">Back to routines</button>
+</main>
+
+<script>
+const HOW={
+couch:['Couch stretch','{S} knee down, shin up a wall or bench. Tuck your hips and stay tall. Pad the knee.'],
+pigeon:['Pigeon','{S} shin forward, other leg long behind. Support your hips and fold gently. Do figure-four if your knee complains.'],
+strapHam:['Strap hamstring','On your back, strap around your {s} foot. Raise the leg with a soft knee.'],
+frog:['Frog','On forearms, ease your knees wide, ankles in line with knees. Rock your hips back only as far as is comfortable.'],
+child:["Child's pose",'Sit your hips back toward your heels. Reach forward and let your back soften.'],
+calf:['Wall calf','Hands on the wall, {s} leg back and straight. Heel down, lean in.'],
+hipflex:['Half-kneeling hip flexor','{S} knee down. Tuck your pelvis and shift forward a little.'],
+fig4:['Figure-four','On your back, {s} ankle over {o} knee. Hold behind your {o} thigh.'],
+pec:['Doorway pec','{S} forearm on the door frame. Turn your body gently away.'],
+puppy:['Puppy pose','Hips over knees. Walk your hands forward and let your chest sink.'],
+thread:['Thread the needle','On all fours, slide your {s} arm under your body. Rest on that shoulder.'],
+sidereach:["Child's pose side reach","In child's pose, walk your hands to the {o}. Breathe into your {s} side."],
+crossbody:['Cross-body shoulder','Draw your {s} arm across your chest. Keep the shoulder down.'],
+sphinx:['Sphinx','On your belly, forearms down, elbows under shoulders. Keep your low back easy.'],
+halfsplit:['Half split','Kneeling, straighten your {s} leg in front. Hinge at the hips with a soft knee.'],
+bentcalf:['Bent-knee calf','{S} foot back at the wall. Bend that knee and keep the heel down.'],
+twist:['Supine twist','Arms in a T. Guide your {s} knee across your body. Let your shoulders rest.'],
+lizard:['Lizard','{S} foot forward, outside your hands. Lower the back knee and sink gently.'],
+overhead:['Overhead lat and triceps','{S} hand down your upper back. Guide the elbow and lean gently to the {o}.'],
+clasp:['Hands-clasped chest opener','Clasp your hands behind you, or hold a strap. Open your chest without forcing it.'],
+inner:['Strap inner thigh','Strap on your {s} foot. Let the leg open to the side. Keep the other hip down.'],
+quad:['Side-lying quad','Lie on your {o} side. Draw your {s} heel back lightly. Use a strap if you need it.'],
+legswall:['Legs up the wall','Hips near the wall, legs resting up it. Let your arms fall open.'],
+breathe:['Relaxed breathing','Lie on your back. Breathe slowly through your nose and let everything go heavy.']};
+// [stretch, minutes, per side]
+const S=(m,...k)=>k.map(x=>[x,m,true]), T=(m,k)=>[k,m,false];
+const DAYS=[
+['Mon','Monday','Hips and quads',[...S(2,'couch','pigeon','strapHam'),T(2,'frog'),T(2,'child')]],
+['Tue','Tuesday','Calves, hips, chest',[...S(2,'calf','hipflex','fig4','pec'),T(2,'puppy')]],
+['Wed','Wednesday','Lats and upper back',[...S(2,'thread','sidereach','crossbody'),T(2,'puppy'),T(2,'sphinx')]],
+['Thu','Thursday','Hamstrings and glutes',S(2,'halfsplit','pigeon','bentcalf','twist')],
+['Fri','Friday','Full body',[...S(3,'couch','pigeon','halfsplit','twist'),...S(2,'calf','thread','pec'),T(4,'frog'),T(3,'sphinx'),T(2,'child')]],
+['Sat','Saturday','Shoulders, hips, calves',[...S(3,'pec','couch','lizard'),...S(2,'overhead','crossbody','thread','calf','bentcalf'),T(3,'puppy'),T(2,'clasp'),T(2,'child')]],
+['Sun','Sunday','Recovery',[...S(3,'fig4','strapHam','twist'),...S(2,'inner','quad','thread'),T(5,'legswall'),T(4,'sphinx'),T(3,'child'),T(3,'breathe')]]];
+const GAP=10;
+const segments=d=>DAYS[d][3].flatMap(([k,m,two],i)=>(two?['Right','Left']:['']).map(side=>({k,side,i,sec:m*60})));
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const $=id=>document.getElementById(id);
+
+/* ---------- sound: generated in the browser ---------- */
+let prefs={synth:60,gong:70,synthMute:false,gongMute:false};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('lh-sound')||'{}'))}catch(e){}
+let ac,synthBus,duck,gongBus,reverb,pad=[],chordTimer,chordAt=0;
+const CHORDS=[[110,164.81,220,277.18,329.63],[92.5,138.59,220,277.18,369.99],[73.42,146.83,220,277.18,329.63],[82.41,164.81,246.94,277.18,369.99]];
+function audio(){
+  if(ac){ac.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  ac=new C();
+  const out=ac.createDynamicsCompressor();out.connect(ac.destination);
+  reverb=ac.createConvolver();
+  const len=ac.sampleRate*4,buf=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+  reverb.buffer=buf;const wet=ac.createGain();wet.gain.value=.25;reverb.connect(wet);wet.connect(out);
+  synthBus=ac.createGain();duck=ac.createGain();gongBus=ac.createGain();
+  synthBus.connect(duck);duck.connect(out);duck.connect(reverb);gongBus.connect(out);gongBus.connect(reverb);
+  applyVolume();
+}
+function applyVolume(){if(!ac)return;
+  synthBus.gain.setTargetAtTime(prefs.synthMute?0:Math.pow(prefs.synth/100,2)*.9,ac.currentTime,.1);
+  gongBus.gain.setTargetAtTime(prefs.gongMute?0:Math.pow(prefs.gong/100,2)*1.1,ac.currentTime,.05)}
+function startPad(){
+  if(!ac||pad.length)return;
+  const t=ac.currentTime,filter=ac.createBiquadFilter(),env=ac.createGain(),lfo=ac.createOscillator(),depth=ac.createGain();
+  filter.type='lowpass';filter.frequency.value=750;env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+5);
+  filter.connect(env);env.connect(synthBus);lfo.frequency.value=.045;depth.gain.value=280;lfo.connect(depth);depth.connect(filter.frequency);lfo.start();
+  chordAt=0;
+  CHORDS[0].forEach((f,n)=>[-5,5].forEach(cents=>{
+    const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;
+    o.type=n<2?'sine':'triangle';o.frequency.value=f;o.detune.value=cents;g.gain.value=n<2?.085:.04;o.connect(g);
+    if(p){p.pan.value=cents/12;g.connect(p);p.connect(filter)}else g.connect(filter);
+    o.start();pad.push({o,n})}));
+  pad.env=env;pad.lfo=lfo;
+  chordTimer=setInterval(()=>{chordAt=(chordAt+1)%CHORDS.length;pad.forEach(v=>v.o.frequency.setTargetAtTime(CHORDS[chordAt][v.n],ac.currentTime,3))},24000);
+}
+function stopPad(){
+  if(!ac||!pad.length)return;clearInterval(chordTimer);
+  const t=ac.currentTime,e=pad.env;e.gain.cancelScheduledValues(t);e.gain.setValueAtTime(e.gain.value,t);e.gain.linearRampToValueAtTime(0,t+1.5);
+  pad.forEach(v=>v.o.stop(t+1.6));pad.lfo.stop(t+1.6);pad=[];
+}
+function strike(partials,attack){
+  const t=ac.currentTime+.03;
+  partials.forEach(([f,a,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(gongBus);o.start(t);o.stop(t+d+.1)});
+}
+function cue(kind){
+  if(!ac)return;const t=ac.currentTime;
+  duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(.45,t,.1);duck.gain.setTargetAtTime(1,t+2.5,1.2);
+  if(kind==='gong')strike([[98,.32,7],[98.9,.22,7],[147.5,.16,5.5],[196.8,.14,5],[263,.1,4],[331,.07,3],[419,.04,2.2]],.06);
+  else strike([[659.25,.13,2.8],[1318.5,.035,1.6],[1760,.015,1]],.02);
+}
+
+function soundPanel(host,prefix){
+  [['synth','Synth'],['gong','Gong']].forEach(([k,label])=>{
+    const row=document.createElement('div');row.className='vol';
+    row.innerHTML=`<label for="${prefix}${k}">${label}</label><input id="${prefix}${k}" type="range" min="0" max="100" data-v="${k}"><button type="button" data-m="${k}" aria-label="Mute ${label}"></button>`;
+    host.appendChild(row)});
+}
+function syncPanels(){
+  document.querySelectorAll('[data-v]').forEach(e=>e.value=prefs[e.dataset.v]);
+  document.querySelectorAll('[data-m]').forEach(e=>{const m=prefs[e.dataset.m+'Mute'];e.textContent=m?'Muted':'Mute';e.setAttribute('aria-pressed',m)});
+}
+function savePrefs(){try{localStorage.setItem('lh-sound',JSON.stringify(prefs))}catch(e){}applyVolume();syncPanels()}
+soundPanel($('homeSound'),'h');soundPanel($('runSound'),'r');syncPanels();
+document.addEventListener('input',e=>{const k=e.target.dataset.v;if(k){prefs[k]=+e.target.value;prefs[k+'Mute']=false;savePrefs();wake()}});
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.m;if(k){prefs[k+'Mute']=!prefs[k+'Mute'];savePrefs()}});
+
+/* ---------- home ---------- */
+let day=(new Date().getDay()+6)%7;
+function drawHome(){
+  [...$('days').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===day));
+  const d=DAYS[day],segs=segments(day),hold=segs.reduce((a,s)=>a+s.sec,0);
+  $('dayName').textContent=d[1]+': '+d[2];
+  $('dayLen').textContent=`${hold/60} min of holds, about ${Math.round((hold+segs.length*GAP)/60)} min with transitions`;
+  $('list').replaceChildren(...d[3].map(([k,m,two])=>{const li=document.createElement('li');li.innerHTML=`<span></span><span></span>`;li.children[0].textContent=HOW[k][0];li.children[1].textContent=m+' min'+(two?' per side':'');return li}));
+}
+DAYS.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.textContent=d[0];b.onclick=()=>{day=i;drawHome()};$('days').appendChild(b)});
+document.querySelector('#home .scene svg').setAttribute('viewBox','0 40 356 270');
+drawHome();
+$('tryGong').onclick=()=>{audio();cue('gong')};$('tryChime').onclick=()=>{audio();cue('chime')};
+
+/* ---------- session ---------- */
+let segs=[],at=0,phase='ready',remain=0,endsAt=0,paused=false,tick=null,startedAt=0,pausedTotal=0,pausedAt=0,idle,lock=null;
+const show=id=>['home','run','done'].forEach(x=>$(x).hidden=x!==id);
+$('sceneRun').innerHTML=document.querySelector('#home .scene').innerHTML.replace(/id="(paper|halo|pink)"/g,'id="$1R"').replace(/url\(#(paper|halo|pink)\)/g,'url(#$1R)');
+async function keepAwake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
+function letSleep(){try{lock&&lock.release()}catch(e){}lock=null}
+function wake(){$('run').classList.remove('faded');$('controls').inert=false;clearTimeout(idle);
+  idle=setTimeout(()=>{if(!paused&&phase==='hold'&&$('runSound').hidden){$('run').classList.add('faded')}},8000)}
+function enter(i,p,from){
+  at=i;phase=p;remain=(p==='ready'?GAP:segs[i].sec)*1000;endsAt=(from??Date.now())+remain;
+}
+function begin(i){ // transition into segment i, with its sound
+  enter(i,'ready');if(paused)togglePause();cueFor(i);render();wake();
+}
+function cueFor(i){cue(i>0&&segs[i].i===segs[i-1].i?'chime':'gong')}
+function render(){
+  const s=segs[at],d=DAYS[day],ms=paused?remain:Math.max(0,endsAt-Date.now()),sec=Math.ceil(ms/1000),h=HOW[s.k];
+  const o=s.side==='Right'?'left':'right',side=s.side.toLowerCase();
+  $('where').textContent=`${d[0]} · ${s.i+1} of ${d[3].length}`;
+  $('name').textContent=h[0];
+  $('side').textContent=(paused?'PAUSED':phase==='ready'?'GET INTO POSITION':'')+((paused||phase==='ready')&&s.side?' · ':'')+(s.side?s.side.toUpperCase()+' SIDE':'');
+  $('time').textContent=mmss(sec);
+  const text=h[1].replaceAll('{S}',s.side).replaceAll('{s}',side).replaceAll('{o}',o);
+  if($('how').textContent!==text)$('how').textContent=text;
+  const n=segs[at+1];$('next').textContent=n?HOW[n.k][0]+(n.side?', '+n.side.toLowerCase():''):'Finish';
+  const rest=segs.slice(at+1).reduce((a,x)=>a+x.sec+GAP,0)+sec+(phase==='ready'?s.sec:0);
+  $('left').textContent=mmss(rest)+' left';
+}
+function step(){
+  if(paused)return;
+  const now=Date.now();let changed=null;
+  while(now>=endsAt){ // catches up if the phone throttled the page
+    if(phase==='ready'){enter(at,'hold',endsAt);wake()}
+    else if(at+1<segs.length){enter(at+1,'ready',endsAt);changed=at}
+    else return finish();
+  }
+  if(changed!==null){cueFor(at);wake()}
+  render();
+}
+function togglePause(){
+  paused=!paused;
+  if(paused){remain=Math.max(0,endsAt-Date.now());pausedAt=Date.now();ac&&ac.suspend();letSleep()}
+  else{endsAt=Date.now()+remain;pausedTotal+=Date.now()-pausedAt;ac&&ac.resume();keepAwake()}
+  $('pause').textContent=paused?'Resume':'Pause';render();wake();
+}
+function stopSession(){clearInterval(tick);tick=null;clearTimeout(idle);letSleep();stopPad();paused=false;$('pause').textContent='Pause'}
+function finish(){
+  stopSession();cue('gong');
+  $('total').textContent='Total session time: '+mmss(Math.round((Date.now()-startedAt-pausedTotal)/1000));
+  show('done');
+}
+$('start').onclick=()=>{
+  audio();startPad();segs=segments(day);paused=false;startedAt=Date.now();pausedTotal=0;
+  $('runSound').hidden=true;$('soundBtn').setAttribute('aria-pressed','false');disarm();
+  show('run');window.scrollTo(0,0);begin(0);keepAwake();tick=setInterval(step,200);
+};
+$('pause').onclick=togglePause;
+$('plus').onclick=()=>{if(paused)remain+=30000;else endsAt+=30000;render();wake()};
+$('skip').onclick=()=>{if(at+1<segs.length){if(paused)togglePause();begin(at+1)}else finish()};
+$('back').onclick=()=>{if(paused)togglePause();begin(Math.max(0,at-1))};
+$('soundBtn').onclick=()=>{const p=$('runSound');p.hidden=!p.hidden;$('soundBtn').setAttribute('aria-pressed',!p.hidden);wake()};
+let armed;function disarm(){clearTimeout(armed);armed=null;$('end').textContent='End session'}
+$('end').onclick=()=>{if(!armed){$('end').textContent='Tap again to end';armed=setTimeout(disarm,4000);wake();return}disarm();stopSession();show('home')};
+$('home2').onclick=()=>show('home');
+// a tap while faded only brings the controls back
+$('run').addEventListener('pointerdown',()=>{const was=$('run').classList.contains('faded');if(was){$('controls').inert=true;setTimeout(wake,350)}else wake()});
+$('run').addEventListener('keydown',wake);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tick&&!paused){ac&&ac.resume();keepAwake();step()}});
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
+</body>
+</html>
