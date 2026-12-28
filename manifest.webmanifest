@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Lantern House Timer",
-  "short_name": "Lantern House",
+  "name": "Gravity Well Timer",
+  "short_name": "Gravity Well",
   "description": "Optional daily mobility timer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#170d09",
-  "theme_color": "#170d09",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
   "icons": [
     {
       "src": "icon-192.png",

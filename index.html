@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lantern House Timer</title>
-<meta name="theme-color" content="#170d09">
+<title>Gravity Well Timer</title>
+<meta name="theme-color" content="#070b14">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <style>
@@ -15,30 +15,49 @@
 @font-face{font-family:'Shippori Mincho';font-weight:700;font-display:swap;src:url('./shippori-mincho-latin-700-normal.woff2') format('woff2')}
 body{margin:0}[hidden]{display:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
-/* Layout: one phone screen. Paper-door scene flexes; timer and controls stay in view. Single night look. */
-:root{--night:#170d09;--wood:#2c170e;--frame:#4a2819;--panel:#3b2013;--line:#7a4a2b;--cream:#fbe9d0;--sand:#e8bd93;--amber:#f09a52;--paper:#f1d3a6;--ink:#241006;--display:'Shippori Mincho',serif;--body:Figtree,system-ui,sans-serif;color-scheme:dark}
+/* Layout: one phone screen. Starry sky scene flexes; timer and controls stay in view. Quiet night sky look. */
+:root{
+  --night:#070b14;
+  --void:#0d1424;
+  --frame:#1d2842;
+  --panel:#111a2e;
+  --line:#2b3b60;
+  --star:#eef2ff;
+  --mist:#a5b4fc;
+  --accent:#7dd3fc;
+  --card:#121b30;
+  --ink:#060a14;
+  --display:'Shippori Mincho',serif;
+  --body:Figtree,system-ui,sans-serif;
+  color-scheme:dark;
+}
 html,body{height:100%}
-body{background:var(--night);color:var(--cream);font:16px/1.4 var(--body)}
+body{
+  background:radial-gradient(ellipse at 50% -10%, #16223d 0%, var(--night) 55%);
+  background-attachment:fixed;
+  color:var(--star);
+  font:16px/1.4 var(--body);
+}
 .app{box-sizing:border-box;min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding-block:16px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 #run{height:100%}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 h1,h2{font-family:var(--display);margin:0;text-wrap:balance}
-h1{font-size:20px}
-.sub{color:var(--sand);font-size:14px;text-align:right}
-.scene{border:6px solid var(--wood);border-radius:4px;overflow:hidden;box-shadow:0 0 48px rgba(244,140,66,.28);flex:1 1 150px;min-height:90px;position:relative}
+h1{font-size:20px;letter-spacing:.4px}
+.sub{color:var(--mist);font-size:14px;text-align:right}
+.scene{border:2px solid var(--frame);border-radius:10px;overflow:hidden;box-shadow:0 0 42px rgba(56,189,248,.14), inset 0 0 24px rgba(7,11,20,.65);flex:1 1 150px;min-height:90px;position:relative;background:var(--night)}
 .scene-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#home .scene{flex:0 0 auto;aspect-ratio:356/272}
+#home .scene{flex:0 0 auto;aspect-ratio:356/250}
 .center{text-align:center}
 h2{font-size:clamp(25px,7.5vw,34px);line-height:1.2}
-#side{font-weight:600;letter-spacing:3px;color:#ffb26b;font-size:18px;min-height:25px}
-#time{font-family:var(--display);font-size:clamp(64px,22vw,92px);line-height:1.08;font-variant-numeric:tabular-nums;text-shadow:0 0 28px rgba(255,160,80,.45)}
-.how{background:var(--paper);color:#3a1f12;border:4px solid var(--frame);border-radius:4px;padding:10px 14px;text-align:center;min-height:68px;display:flex;align-items:center;justify-content:center}
-.meta{display:flex;justify-content:space-between;gap:10px;color:var(--sand);font-size:14px}
-.meta strong{color:var(--cream)}
-button{font:500 16px var(--body);background:var(--panel);color:var(--cream);border:1px solid var(--line);border-radius:6px;min-height:50px;cursor:pointer;padding:6px}
-button:focus-visible,input:focus-visible{outline:3px solid #ffd193;outline-offset:2px}
-button.primary{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:600;font-size:18px}
-button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+#side{font-weight:600;letter-spacing:3px;color:var(--accent);font-size:18px;min-height:25px}
+#time{font-family:var(--display);font-size:clamp(64px,22vw,92px);line-height:1.08;font-variant-numeric:tabular-nums;text-shadow:0 0 30px rgba(125,211,252,.38)}
+.how{background:var(--card);color:#dbeafe;border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-align:center;min-height:68px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mist);font-size:14px}
+.meta strong{color:var(--star)}
+button{font:500 16px var(--body);background:var(--panel);color:var(--star);border:1px solid var(--line);border-radius:8px;min-height:50px;cursor:pointer;padding:6px;transition:background .15s,border-color .15s}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:600;font-size:18px}
+button[aria-pressed="true"]{background:#dbeafe;color:var(--ink);border-color:#dbeafe}
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -46,43 +65,95 @@ button[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-colo
 .controls{display:flex;flex-direction:column;gap:8px;transition:opacity 1.2s}
 .faded .controls{opacity:.12}
 #homeSound,#runSound{display:flex;flex-direction:column;gap:6px}
-.vol{display:grid;grid-template-columns:52px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:14px;color:var(--sand)}
-.vol input{width:100%;accent-color:var(--amber)}
+.vol{display:grid;grid-template-columns:68px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:14px;color:var(--mist)}
+.vol input{width:100%;accent-color:var(--accent)}
 .vol button{min-height:44px;font-size:14px}
 ol{list-style:none;margin:0;padding:0}
 li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--frame)}
-li span:last-child{color:var(--sand);white-space:nowrap}
-.note{color:var(--sand);font-size:14px;margin:0}
+li span:last-child{color:var(--mist);white-space:nowrap}
+.note{color:var(--mist);font-size:14px;margin:0}
 #done{justify-content:center;text-align:center;background:var(--night)}
-#done svg{width:100%;border:6px solid var(--wood);border-radius:4px;box-sizing:border-box}
-@media (prefers-reduced-motion:reduce){.controls{transition:none}}
+#done svg{width:100%;border:2px solid var(--frame);border-radius:10px;box-sizing:border-box}
+@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:1}}
+.tw{animation:twinkle 5.5s ease-in-out infinite}
+.tw2{animation:twinkle 7.2s ease-in-out infinite 1.8s}
+.tw3{animation:twinkle 6.4s ease-in-out infinite 3.1s}
+@media (prefers-reduced-motion:reduce){.controls{transition:none}.tw,.tw2,.tw3{animation:none;opacity:.85}}
 </style>
 </head>
 <body>
 
 <main id="home" class="app">
-  <header><h1>Lantern House</h1><div class="sub">Optional daily mobility</div></header>
-  <div class="scene"><svg class="scene-svg" preserveAspectRatio="xMidYMax slice" viewBox="0 0 356 318" aria-label="Softly lit paper screens with a palm shadow and a paper lantern" role="img">
+  <header><h1>Gravity Well</h1><div class="sub">Optional daily mobility</div></header>
+  <div class="scene"><svg class="scene-svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 356 260" aria-label="Quiet star-covered night sky above a soft cosmic horizon" role="img">
     <defs>
-      <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d4026"></stop><stop offset="1" stop-color="#b8642f"></stop></linearGradient>
-      <radialGradient id="halo"><stop offset="0" stop-color="#ffd193" stop-opacity="0.95"></stop><stop offset="0.45" stop-color="#f7994c" stop-opacity="0.5"></stop><stop offset="1" stop-color="#f7994c" stop-opacity="0"></stop></radialGradient>
-      <radialGradient id="pink"><stop offset="0" stop-color="#e8708c" stop-opacity="0.45"></stop><stop offset="1" stop-color="#e8708c" stop-opacity="0"></stop></radialGradient>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#050811"></stop>
+        <stop offset="0.58" stop-color="#0c152b"></stop>
+        <stop offset="1" stop-color="#172747"></stop>
+      </linearGradient>
+      <radialGradient id="nebulaA" cx="28%" cy="32%" r="48%">
+        <stop offset="0" stop-color="#6366f1" stop-opacity="0.22"></stop>
+        <stop offset="1" stop-color="#6366f1" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="nebulaB" cx="76%" cy="28%" r="42%">
+        <stop offset="0" stop-color="#38bdf8" stop-opacity="0.2"></stop>
+        <stop offset="1" stop-color="#38bdf8" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="wellGlow" cx="50%" cy="62%" r="36%">
+        <stop offset="0" stop-color="#ffe4a3" stop-opacity="0.34"></stop>
+        <stop offset="0.5" stop-color="#f5b867" stop-opacity="0.1"></stop>
+        <stop offset="1" stop-color="#070b14" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="horizon" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1e293b"></stop>
+        <stop offset="1" stop-color="#050811"></stop>
+      </linearGradient>
     </defs>
-    <rect class="scene-svg" preserveAspectRatio="xMidYMax slice" fill="url(#paper)"></rect>
-    <ellipse cx="70" cy="250" rx="200" ry="150" fill="url(#pink)"></ellipse>
-    <ellipse cx="252" cy="196" rx="170" ry="165" fill="url(#halo)"></ellipse>
-    <g stroke="#4a2414" fill="none" stroke-linecap="round" opacity="0.5">
-      <path d="M54 318C58 252 68 190 92 128" stroke-width="9"></path>
-      <path d="M92 128C70 100 40 100 14 126M92 128C76 88 48 70 18 78M92 128C94 90 116 68 148 68M92 128C118 108 146 116 162 142M92 128C84 98 88 74 106 54" stroke-width="7"></path>
+    <rect width="356" height="260" fill="url(#sky)"></rect>
+    <rect width="356" height="260" fill="url(#nebulaA)"></rect>
+    <rect width="356" height="260" fill="url(#nebulaB)"></rect>
+    <circle cx="178" cy="148" r="108" fill="url(#wellGlow)"></circle>
+
+    <!-- Quiet starfield -->
+    <g fill="#eef2ff">
+      <circle cx="24" cy="26" r="1.1" opacity=".75"/>
+      <circle cx="52" cy="58" r="1.5" class="tw"/>
+      <circle cx="78" cy="22" r="0.9" opacity=".6"/>
+      <circle cx="104" cy="74" r="1.2" opacity=".8"/>
+      <circle cx="132" cy="36" r="1.6" class="tw2"/>
+      <circle cx="160" cy="18" r="1.0" opacity=".65"/>
+      <circle cx="196" cy="42" r="1.4" class="tw3"/>
+      <circle cx="228" cy="24" r="0.9" opacity=".7"/>
+      <circle cx="256" cy="64" r="1.7" class="tw"/>
+      <circle cx="288" cy="30" r="1.1" opacity=".8"/>
+      <circle cx="318" cy="52" r="1.5" class="tw2"/>
+      <circle cx="340" cy="20" r="1.0" opacity=".6"/>
+      <circle cx="36" cy="112" r="0.9" opacity=".55"/>
+      <circle cx="66" cy="138" r="1.3" class="tw3"/>
+      <circle cx="94" cy="108" r="0.8" opacity=".5"/>
+      <circle cx="122" cy="128" r="1.0" opacity=".65"/>
+      <circle cx="238" cy="118" r="1.1" opacity=".7"/>
+      <circle cx="272" cy="102" r="1.4" class="tw2"/>
+      <circle cx="306" cy="132" r="0.9" opacity=".6"/>
+      <circle cx="332" cy="96" r="1.2" class="tw"/>
+      <circle cx="16" cy="168" r="1.0" opacity=".5"/>
+      <circle cx="48" cy="184" r="0.8" opacity=".45"/>
+      <circle cx="316" cy="176" r="1.0" opacity=".55"/>
+      <circle cx="290" cy="158" r="0.8" opacity=".45"/>
     </g>
-    <path d="M59 0V318M119 0V318M237 0V318M297 0V318M0 80H356M0 159H356M0 238H356" stroke="#3a1f12" stroke-width="3" fill="none"></path>
-    <rect x="174" y="0" width="8" height="318" fill="#2c170e"></rect>
-    <rect x="0" y="296" width="356" height="22" fill="#2c170e"></rect>
-    <ellipse cx="266" cy="296" rx="70" ry="9" fill="#f7a45a" opacity="0.35"></ellipse>
-    <rect x="244" y="182" width="44" height="9" rx="2" fill="#2c170e"></rect>
-    <path d="M248 191C228 210 228 264 248 284H284C304 264 304 210 284 191Z" fill="#ffd596"></path>
-    <path d="M238 208H294M233 226H299M233 248H299M238 267H294" stroke="#c9773a" stroke-width="2" fill="none" opacity="0.75"></path>
-    <rect x="244" y="284" width="44" height="10" rx="2" fill="#2c170e"></rect>
+
+    <!-- Subtle gravity well orbital rings -->
+    <g fill="none" stroke="#fbd38d">
+      <ellipse cx="178" cy="148" rx="68" ry="18" stroke-opacity=".22" stroke-width="1"/>
+      <ellipse cx="178" cy="148" rx="44" ry="11" stroke-opacity=".38" stroke-width="1"/>
+      <circle cx="178" cy="148" r="14" stroke-opacity=".55" stroke-width="1"/>
+    </g>
+    <circle cx="178" cy="148" r="9" fill="#050811" stroke="#fde68a" stroke-opacity=".75" stroke-width="1.2"/>
+
+    <!-- Soft distant horizon -->
+    <path d="M0 218 Q178 192 356 218 L356 260 L0 260 Z" fill="url(#horizon)"></path>
+    <path d="M0 218 Q178 192 356 218" fill="none" stroke="#38bdf8" stroke-opacity=".25" stroke-width="1.2"></path>
   </svg></div>
   <div class="days" id="days" role="group" aria-label="Choose a day"></div>
   <div><h2 id="dayName"></h2><div class="note" id="dayLen"></div></div>
@@ -90,11 +161,11 @@ li span:last-child{color:var(--sand);white-space:nowrap}
   <div class="row2"><button type="button" id="tryGong">Hear the gong</button><button type="button" id="tryChime">Hear the side chime</button></div>
   <div id="homeSound"></div>
   <ol id="list"></ol>
-  <p class="note">Keep effort around 3 to 5 out of 10. Build up to the full holds. Come out of a position if you feel sharp pain, numbness or tingling. Keep this screen open and unlocked so the sound and timer keep running.</p>
+  <p class="note">Keep effort around 3 to 5 out of 10. Build up to the full holds. Come out of a position if you feel sharp pain, numbness or tingling. Best with stereo headphones for the 4 Hz theta binaural beat. Keep this screen open and unlocked so the sound and timer keep running.</p>
 </main>
 
 <main id="run" class="app" hidden>
-  <header><h1>Lantern House</h1><div class="sub" id="where"></div></header>
+  <header><h1>Gravity Well</h1><div class="sub" id="where"></div></header>
   <div class="scene" id="sceneRun"></div>
   <div class="center"><h2 id="name"></h2><div id="side"></div><div id="time" role="timer"></div></div>
   <div class="how" id="how"></div>
@@ -107,12 +178,35 @@ li span:last-child{color:var(--sand);white-space:nowrap}
 </main>
 
 <main id="done" class="app" hidden>
-  <svg viewBox="0 0 356 300" role="img" aria-label="Paper doors open to a starry night with palm silhouettes">
-    <rect width="356" height="300" fill="#1b1230"/><ellipse cx="178" cy="300" rx="230" ry="90" fill="#b4506a" opacity=".45"/>
-    <g fill="#fbe9d0"><circle cx="96" cy="40" r="2"/><circle cx="140" cy="86" r="1.4"/><circle cx="182" cy="34" r="1.8"/><circle cx="222" cy="104" r="1.3"/><circle cx="255" cy="52" r="2.2"/><circle cx="164" cy="140" r="1.1"/><circle cx="112" cy="122" r="1.7"/><circle cx="204" cy="68" r="1"/><circle cx="270" cy="150" r="1.5"/></g>
-    <g stroke="#0d0710" fill="none" stroke-linecap="round"><path d="M100 300C102 250 108 215 122 185" stroke-width="7"/><path d="M122 185C108 168 90 170 78 186M122 185C112 160 94 154 76 158M122 185C126 160 142 148 162 150M122 185C142 172 158 180 166 196" stroke-width="5"/></g>
-    <g fill="#9a5230"><rect width="60" height="300"/><rect x="296" width="60" height="300"/></g>
-    <path d="M30 0V300M326 0V300M0 75H60M0 150H60M0 225H60M296 75H356M296 150H356M296 225H356M60 0V300M296 0V300" stroke="#2c170e" stroke-width="4"/>
+  <svg viewBox="0 0 356 260" role="img" aria-label="Still starfield with a soft pale horizon glow">
+    <defs>
+      <linearGradient id="doneSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#050811"></stop>
+        <stop offset="1" stop-color="#14203b"></stop>
+      </linearGradient>
+      <radialGradient id="doneGlow" cx="50%" cy="76%" r="55%">
+        <stop offset="0" stop-color="#7dd3fc" stop-opacity="0.28"></stop>
+        <stop offset="1" stop-color="#050811" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <rect width="356" height="260" fill="url(#doneSky)"/>
+    <rect width="356" height="260" fill="url(#doneGlow)"/>
+    <g fill="#eef2ff">
+      <circle cx="42" cy="36" r="1.4" opacity=".8"/>
+      <circle cx="96" cy="54" r="1.8" class="tw"/>
+      <circle cx="140" cy="86" r="1.2" opacity=".7"/>
+      <circle cx="182" cy="34" r="1.6" class="tw2"/>
+      <circle cx="222" cy="104" r="1.3" opacity=".75"/>
+      <circle cx="255" cy="52" r="2.0" class="tw3"/>
+      <circle cx="164" cy="140" r="1.1" opacity=".6"/>
+      <circle cx="112" cy="122" r="1.5" opacity=".7"/>
+      <circle cx="204" cy="68" r="1.0" opacity=".65"/>
+      <circle cx="298" cy="118" r="1.4" class="tw"/>
+      <circle cx="64" cy="148" r="1.1" opacity=".6"/>
+      <circle cx="322" cy="48" r="1.2" opacity=".7"/>
+    </g>
+    <path d="M0 222 Q178 196 356 222 L356 260 L0 260 Z" fill="#050811"/>
+    <path d="M0 222 Q178 196 356 222" fill="none" stroke="#7dd3fc" stroke-opacity=".35" stroke-width="1.2"/>
   </svg>
   <h2>Session complete</h2>
   <p class="note" id="total"></p>
@@ -160,10 +254,10 @@ const segments=d=>DAYS[d][3].flatMap(([k,m,two],i)=>(two?['Right','Left']:['']).
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const $=id=>document.getElementById(id);
 
-/* ---------- sound: generated in the browser ---------- */
-let prefs={synth:60,gong:70,synthMute:false,gongMute:false};
-try{Object.assign(prefs,JSON.parse(localStorage.getItem('lh-sound')||'{}'))}catch(e){}
-let ac,synthBus,duck,gongBus,reverb,pad=[],chordTimer,chordAt=0;
+/* ---------- sound: deep space pad + true 4 Hz theta binaural + soft cues ---------- */
+let prefs={synth:55,binaural:50,gong:65,synthMute:false,binauralMute:false,gongMute:false};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('gw-sound')||'{}'))}catch(e){}
+let ac,synthBus,binauralBus,duck,gongBus,reverb,pad=[],binauralNodes=[],chordTimer,chordAt=0;
 const CHORDS=[[110,164.81,220,277.18,329.63],[92.5,138.59,220,277.18,369.99],[73.42,146.83,220,277.18,329.63],[82.41,164.81,246.94,277.18,369.99]];
 function audio(){
   if(ac){ac.resume();return}
@@ -171,34 +265,78 @@ function audio(){
   ac=new C();
   const out=ac.createDynamicsCompressor();out.connect(ac.destination);
   reverb=ac.createConvolver();
-  const len=ac.sampleRate*4,buf=ac.createBuffer(2,len,ac.sampleRate);
-  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
-  reverb.buffer=buf;const wet=ac.createGain();wet.gain.value=.25;reverb.connect(wet);wet.connect(out);
-  synthBus=ac.createGain();duck=ac.createGain();gongBus=ac.createGain();
-  synthBus.connect(duck);duck.connect(out);duck.connect(reverb);gongBus.connect(out);gongBus.connect(reverb);
+  const len=ac.sampleRate*4.5,buf=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+  reverb.buffer=buf;
+  const wet=ac.createGain();wet.gain.value=.3;reverb.connect(wet);wet.connect(out);
+  synthBus=ac.createGain();
+  binauralBus=ac.createGain();
+  duck=ac.createGain();
+  gongBus=ac.createGain();
+  synthBus.connect(duck);
+  duck.connect(out);
+  duck.connect(reverb);
+  // True binaural bypasses reverb/crossfeed so L/R phase stays exact
+  binauralBus.connect(out);
+  gongBus.connect(out);
+  gongBus.connect(reverb);
   applyVolume();
 }
 function applyVolume(){if(!ac)return;
-  synthBus.gain.setTargetAtTime(prefs.synthMute?0:Math.pow(prefs.synth/100,2)*.9,ac.currentTime,.1);
-  gongBus.gain.setTargetAtTime(prefs.gongMute?0:Math.pow(prefs.gong/100,2)*1.1,ac.currentTime,.05)}
+  synthBus.gain.setTargetAtTime(prefs.synthMute?0:Math.pow(prefs.synth/100,2)*.85,ac.currentTime,.1);
+  binauralBus.gain.setTargetAtTime(prefs.binauralMute?0:Math.pow(prefs.binaural/100,2)*.22,ac.currentTime,.1);
+  gongBus.gain.setTargetAtTime(prefs.gongMute?0:Math.pow(prefs.gong/100,2)*1.0,ac.currentTime,.05)}
 function startPad(){
   if(!ac||pad.length)return;
   const t=ac.currentTime,filter=ac.createBiquadFilter(),env=ac.createGain(),lfo=ac.createOscillator(),depth=ac.createGain();
-  filter.type='lowpass';filter.frequency.value=750;env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+5);
-  filter.connect(env);env.connect(synthBus);lfo.frequency.value=.045;depth.gain.value=280;lfo.connect(depth);depth.connect(filter.frequency);lfo.start();
+  filter.type='lowpass';filter.frequency.value=580;
+  env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+5.5);
+  filter.connect(env);env.connect(synthBus);
+  lfo.frequency.value=.035;depth.gain.value=220;lfo.connect(depth);depth.connect(filter.frequency);lfo.start();
   chordAt=0;
-  CHORDS[0].forEach((f,n)=>[-5,5].forEach(cents=>{
+  CHORDS[0].forEach((f,n)=>[-6,6].forEach(cents=>{
     const o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():null;
-    o.type=n<2?'sine':'triangle';o.frequency.value=f;o.detune.value=cents;g.gain.value=n<2?.085:.04;o.connect(g);
+    o.type=n<2?'sine':'triangle';o.frequency.value=f;o.detune.value=cents;g.gain.value=n<2?.09:.032;o.connect(g);
     if(p){p.pan.value=cents/12;g.connect(p);p.connect(filter)}else g.connect(filter);
     o.start();pad.push({o,n})}));
-  pad.env=env;pad.lfo=lfo;
-  chordTimer=setInterval(()=>{chordAt=(chordAt+1)%CHORDS.length;pad.forEach(v=>v.o.frequency.setTargetAtTime(CHORDS[chordAt][v.n],ac.currentTime,3))},24000);
+  // Subtle octave-below sub anchor
+  const sub=ac.createOscillator(),subG=ac.createGain();
+  sub.type='sine';sub.frequency.value=55;subG.gain.value=.08;
+  sub.connect(subG);subG.connect(env);sub.start();
+  pad.sub=sub;pad.env=env;pad.lfo=lfo;
+  chordTimer=setInterval(()=>{chordAt=(chordAt+1)%CHORDS.length;pad.forEach(v=>v.o.frequency.setTargetAtTime(CHORDS[chordAt][v.n],ac.currentTime,3.5));if(pad.sub)pad.sub.frequency.setTargetAtTime(CHORDS[chordAt][0]/2,ac.currentTime,3.5)},28000);
+  startBinaural();
+}
+function startBinaural(){
+  if(!ac||binauralNodes.length)return;
+  const t=ac.currentTime,bEnv=ac.createGain();
+  bEnv.gain.setValueAtTime(0,t);bEnv.gain.linearRampToValueAtTime(1,t+4);
+  bEnv.connect(binauralBus);
+  // Locked 4 Hz theta binaural pair: 110 Hz Left, 114 Hz Right (dry, hard-panned)
+  [[110,-1],[114,1]].forEach(([freq,pan])=>{
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.value=freq;g.gain.value=.5;
+    if(ac.createStereoPanner){
+      const p=ac.createStereoPanner();p.pan.value=pan;
+      o.connect(g);g.connect(p);p.connect(bEnv);
+    }else{
+      o.connect(g);g.connect(bEnv);
+    }
+    o.start();binauralNodes.push(o);
+  });
+  binauralNodes.env=bEnv;
 }
 function stopPad(){
-  if(!ac||!pad.length)return;clearInterval(chordTimer);
-  const t=ac.currentTime,e=pad.env;e.gain.cancelScheduledValues(t);e.gain.setValueAtTime(e.gain.value,t);e.gain.linearRampToValueAtTime(0,t+1.5);
-  pad.forEach(v=>v.o.stop(t+1.6));pad.lfo.stop(t+1.6);pad=[];
+  if(!ac)return;clearInterval(chordTimer);
+  const t=ac.currentTime;
+  if(pad.length){
+    const e=pad.env;e.gain.cancelScheduledValues(t);e.gain.setValueAtTime(e.gain.value,t);e.gain.linearRampToValueAtTime(0,t+1.8);
+    pad.forEach(v=>v.o.stop(t+1.9));if(pad.sub)pad.sub.stop(t+1.9);pad.lfo.stop(t+1.9);pad=[];
+  }
+  if(binauralNodes.length){
+    const be=binauralNodes.env;be.gain.cancelScheduledValues(t);be.gain.setValueAtTime(be.gain.value,t);be.gain.linearRampToValueAtTime(0,t+1.8);
+    binauralNodes.forEach(o=>o.stop(t+1.9));binauralNodes=[];
+  }
 }
 function strike(partials,attack){
   const t=ac.currentTime+.03;
@@ -208,13 +346,13 @@ function strike(partials,attack){
 }
 function cue(kind){
   if(!ac)return;const t=ac.currentTime;
-  duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(.45,t,.1);duck.gain.setTargetAtTime(1,t+2.5,1.2);
-  if(kind==='gong')strike([[98,.32,7],[98.9,.22,7],[147.5,.16,5.5],[196.8,.14,5],[263,.1,4],[331,.07,3],[419,.04,2.2]],.06);
-  else strike([[659.25,.13,2.8],[1318.5,.035,1.6],[1760,.015,1]],.02);
+  duck.gain.cancelScheduledValues(t);duck.gain.setTargetAtTime(.45,t,.12);duck.gain.setTargetAtTime(1,t+2.8,1.5);
+  if(kind==='gong')strike([[98,.28,7.5],[98.9,.18,7.5],[147.5,.13,6],[196.8,.11,5.2],[263,.07,4.2],[331,.045,3.2]],.12);
+  else strike([[587.33,.11,3.0],[1174.66,.028,1.8],[1760,.01,1.2]],.04);
 }
 
 function soundPanel(host,prefix){
-  [['synth','Synth'],['gong','Gong']].forEach(([k,label])=>{
+  [['synth','Synth'],['binaural','4 Hz Theta'],['gong','Gong']].forEach(([k,label])=>{
     const row=document.createElement('div');row.className='vol';
     row.innerHTML=`<label for="${prefix}${k}">${label}</label><input id="${prefix}${k}" type="range" min="0" max="100" data-v="${k}"><button type="button" data-m="${k}" aria-label="Mute ${label}"></button>`;
     host.appendChild(row)});
@@ -223,7 +361,7 @@ function syncPanels(){
   document.querySelectorAll('[data-v]').forEach(e=>e.value=prefs[e.dataset.v]);
   document.querySelectorAll('[data-m]').forEach(e=>{const m=prefs[e.dataset.m+'Mute'];e.textContent=m?'Muted':'Mute';e.setAttribute('aria-pressed',m)});
 }
-function savePrefs(){try{localStorage.setItem('lh-sound',JSON.stringify(prefs))}catch(e){}applyVolume();syncPanels()}
+function savePrefs(){try{localStorage.setItem('gw-sound',JSON.stringify(prefs))}catch(e){}applyVolume();syncPanels()}
 soundPanel($('homeSound'),'h');soundPanel($('runSound'),'r');syncPanels();
 document.addEventListener('input',e=>{const k=e.target.dataset.v;if(k){prefs[k]=+e.target.value;prefs[k+'Mute']=false;savePrefs();wake()}});
 document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.m;if(k){prefs[k+'Mute']=!prefs[k+'Mute'];savePrefs()}});
@@ -238,14 +376,15 @@ function drawHome(){
   $('list').replaceChildren(...d[3].map(([k,m,two])=>{const li=document.createElement('li');li.innerHTML=`<span></span><span></span>`;li.children[0].textContent=HOW[k][0];li.children[1].textContent=m+' min'+(two?' per side':'');return li}));
 }
 DAYS.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.textContent=d[0];b.onclick=()=>{day=i;drawHome()};$('days').appendChild(b)});
-document.querySelector('#home .scene svg').setAttribute('viewBox','0 40 356 270');
 drawHome();
 $('tryGong').onclick=()=>{audio();cue('gong')};$('tryChime').onclick=()=>{audio();cue('chime')};
 
 /* ---------- session ---------- */
 let segs=[],at=0,phase='ready',remain=0,endsAt=0,paused=false,tick=null,startedAt=0,pausedTotal=0,pausedAt=0,idle,lock=null;
 const show=id=>['home','run','done'].forEach(x=>$(x).hidden=x!==id);
-$('sceneRun').innerHTML=document.querySelector('#home .scene').innerHTML.replace(/id="(paper|halo|pink)"/g,'id="$1R"').replace(/url\(#(paper|halo|pink)\)/g,'url(#$1R)');
+$('sceneRun').innerHTML=document.querySelector('#home .scene').innerHTML
+  .replace(/id="(sky|nebulaA|nebulaB|wellGlow|horizon)"/g,'id="$1R"')
+  .replace(/url\(#(sky|nebulaA|nebulaB|wellGlow|horizon)\)/g,'url(#$1R)');
 async function keepAwake(){try{if(navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
 function letSleep(){try{lock&&lock.release()}catch(e){}lock=null}
 function wake(){$('run').classList.remove('faded');$('controls').inert=false;clearTimeout(idle);
@@ -253,7 +392,7 @@ function wake(){$('run').classList.remove('faded');$('controls').inert=false;cle
 function enter(i,p,from){
   at=i;phase=p;remain=(p==='ready'?GAP:segs[i].sec)*1000;endsAt=(from??Date.now())+remain;
 }
-function begin(i){ // transition into segment i, with its sound
+function begin(i){
   enter(i,'ready');if(paused)togglePause();cueFor(i);render();wake();
 }
 function cueFor(i){cue(i>0&&segs[i].i===segs[i-1].i?'chime':'gong')}
@@ -273,7 +412,7 @@ function render(){
 function step(){
   if(paused)return;
   const now=Date.now();let changed=null;
-  while(now>=endsAt){ // catches up if the phone throttled the page
+  while(now>=endsAt){
     if(phase==='ready'){enter(at,'hold',endsAt);wake()}
     else if(at+1<segs.length){enter(at+1,'ready',endsAt);changed=at}
     else return finish();
@@ -306,7 +445,6 @@ $('soundBtn').onclick=()=>{const p=$('runSound');p.hidden=!p.hidden;$('soundBtn'
 let armed;function disarm(){clearTimeout(armed);armed=null;$('end').textContent='End session'}
 $('end').onclick=()=>{if(!armed){$('end').textContent='Tap again to end';armed=setTimeout(disarm,4000);wake();return}disarm();stopSession();show('home')};
 $('home2').onclick=()=>show('home');
-// a tap while faded only brings the controls back
 $('run').addEventListener('pointerdown',()=>{const was=$('run').classList.contains('faded');if(was){$('controls').inert=true;setTimeout(wake,350)}else wake()});
 $('run').addEventListener('keydown',wake);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tick&&!paused){ac&&ac.resume();keepAwake();step()}});
